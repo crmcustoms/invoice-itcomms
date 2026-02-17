@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Счет на оплату</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-primary: #f0f4f8;
+    --bg-card: #ffffff;
+    --text-primary: #1a2332;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-light: #eff6ff;
+    --success: #10b981;
+    --success-hover: #059669;
+    --success-light: #ecfdf5;
+    --warning-bg: #fffbeb;
+    --warning-text: #b45309;
+    --warning-border: #fde68a;
+    --border: #e2e8f0;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 20px 50px -12px rgba(0, 0, 0, 0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 520px;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header */
+  .card-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+    padding: 32px 36px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+  }
+
+  .card-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60%;
+    left: -10%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 50%;
+  }
+
+  .header-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .header-icon svg {
+    width: 22px;
+    height: 22px;
+    color: #fff;
+  }
+
+  .card-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    position: relative;
+  }
+
+  .card-header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    position: relative;
+  }
+
+  /* Body */
+  .card-body {
+    padding: 32px 36px;
+  }
+
+  /* Info rows */
+  .info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    min-width: 120px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .info-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-align: right;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  /* Amount highlight */
+  .amount-block {
+    background: linear-gradient(135deg, var(--accent-light) 0%, #f0f7ff 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .amount-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .amount-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+  }
+
+  .amount-currency {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-left: 4px;
+  }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .status-badge--pending {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+  }
+
+  .status-badge--paid {
+    background: var(--success-light);
+    color: var(--success);
+    border: 1px solid #a7f3d0;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    line-height: 1;
+  }
+
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .btn-download {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
+  }
+
+  .btn-download:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-download:active {
+    transform: translateY(0);
+  }
+
+  .btn-pay {
+    background: var(--success);
+    color: #ffffff;
+    width: 100%;
+    padding: 14px 22px;
+    font-size: 15px;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-pay:hover {
+    background: var(--success-hover);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-pay:active {
+    transform: translateY(0);
+  }
+
+  .btn-pay:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* File upload area */
+  .upload-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .upload-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-md);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    background: #fafbfc;
+  }
+
+  .file-drop:hover,
+  .file-drop.dragover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .file-drop-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    color: var(--text-muted);
+  }
+
+  .file-drop.dragover .file-drop-icon,
+  .file-drop:hover .file-drop-icon {
+    color: var(--accent);
+  }
+
+  .file-drop-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .file-drop-text span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .file-drop-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .file-drop input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .file-selected {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-sm);
+    margin-top: 10px;
+  }
+
+  .file-selected.show {
+    display: flex;
+  }
+
+  .file-selected-icon {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .file-selected-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-selected-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    transition: color 0.15s;
+  }
+
+  .file-selected-remove:hover {
+    color: #ef4444;
+  }
+
+  /* Footer */
+  .card-footer {
+    text-align: center;
+    padding: 16px 36px 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .card-footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  /* Loader */
+  .loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 0;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* Error state */
+  .error-state {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .error-icon {
+    width: 48px;
+    height: 48px;
+    color: #ef4444;
+    margin-bottom: 12px;
+  }
+
+  .error-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .error-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text-primary);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 560px) {
+    body {
+      padding: 12px;
+    }
+
+    .card-header {
+      padding: 24px 24px 20px;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    .card-footer {
+      padding: 12px 24px 20px;
+    }
+
+    .info-row {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-value {
+      text-align: left;
+    }
+
+    .amount-value {
+      font-size: 26px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Header -->
+  <div class="card-header">
+    <div class="header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+      </svg>
+    </div>
+    <h1>Счет на оплату</h1>
+    <p>Информация о платеже</p>
+  </div>
+
+  <!-- Body -->
+  <div class="card-body">
+    <div id="content">
+      <div class="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Загрузка данных...</div>
+      </div>
+    </div>
+
+    <div id="paymentSection" style="display:none;">
+      <div class="upload-section">
+        <div class="upload-title">Подтверждение оплаты</div>
+        <div class="file-drop" id="fileDrop">
+          <svg class="file-drop-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <div class="file-drop-text"><span>Выберите файл</span> или перетащите сюда</div>
+          <div class="file-drop-hint">PDF, JPG, PNG — до 10 МБ</div>
+          <input type="file" id="paymentFile" accept=".pdf,.jpg,.jpeg,.png" />
+        </div>
+
+        <div class="file-selected" id="fileSelected">
+          <svg class="file-selected-icon" width="18" height="18" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+          </svg>
+          <span class="file-selected-name" id="fileName"></span>
+          <button class="file-selected-remove" onclick="clearFile()" title="Удалить">
+            <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn btn-pay" id="uploadBtn" onclick="uploadPayment()" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+          </svg>
+          Отправить подтверждение
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer">
+    ITCOMMS &middot; Финансовый модуль
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+  </svg>
+  <span id="toastMessage"></span>
+</div>
+
+<script>
+  const GET_ENDPOINT = "https://n8n.crmcustoms.com/webhook/api/invoice";
+  const POST_ENDPOINT = "https://n8n.crmcustoms.com/webhook/api/payment-upload";
+
+  function getDealId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("deal");
+  }
+
+  // Toast notification
+  function showToast(message, duration = 3000) {
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMessage");
+    toastMsg.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), duration);
+  }
+
+  // File input handling
+  const fileInput = document.getElementById("paymentFile");
+  const fileDrop = document.getElementById("fileDrop");
+  const fileSelected = document.getElementById("fileSelected");
+  const fileName = document.getElementById("fileName");
+  const uploadBtn = document.getElementById("uploadBtn");
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) {
+      fileName.textContent = fileInput.files[0].name;
+      fileSelected.classList.add("show");
+      uploadBtn.disabled = false;
+    }
+  });
+
+  function clearFile() {
+    fileInput.value = "";
+    fileSelected.classList.remove("show");
+    uploadBtn.disabled = true;
+  }
+
+  // Drag & drop
+  fileDrop.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    fileDrop.classList.add("dragover");
+  });
+
+  fileDrop.addEventListener("dragleave", () => {
+    fileDrop.classList.remove("dragover");
+  });
+
+  fileDrop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    fileDrop.classList.remove("dragover");
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      fileInput.dispatchEvent(new Event("change"));
+    }
+  });
+
+  // Load invoice
+  async function loadInvoice() {
+    const dealId = getDealId();
+
+    if (!dealId) {
+      document.getElementById("content").innerHTML = `
+        <div class="error-state">
+          <svg class="error-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+          <div class="error-title">Сделка не найдена</div>
+          <div class="error-desc">Не указан ID сделки в параметрах ссылки</div>
+        </div>`;
+      return;
+    }
+
+    try {
+      const response = await fetch(\`\${GET_ENDPOINT}?deal=\${dealId}\`);
+      const rawData = await response.json();
+      const data = Array.isArray(rawData) ? rawData[0] : rawData;
+      renderInvoice(data);
+    } catch (err) {
+      document.getElementById("content").innerHTML = `
+        <div class="error-state">
+          <svg class="error-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+          </svg>
+          <div class="error-title">Ошибка загрузки</div>
+          <div class="error-desc">Не удалось загрузить данные счета. Попробуйте обновить страницу.</div>
+        </div>`;
+    }
+  }
+
+  function renderInvoice(data) {
+    const statusClass = (data.status || "").toLowerCase().includes("оплач") ? "paid" : "pending";
+
+    const html = `
+      <div class="info-grid">
+        <div class="info-row">
+          <div class="info-label">Клиент</div>
+          <div class="info-value">${data.counterparty || "—"}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Описание</div>
+          <div class="info-value">${data.description || "—"}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Статус</div>
+          <div class="info-value">
+            <span class="status-badge status-badge--${statusClass}">
+              <span class="status-dot"></span>
+              ${data.status || "—"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="amount-block">
+        <div class="amount-label">Сумма к оплате</div>
+        <div class="amount-value">
+          ${formatAmount(data.amount)}<span class="amount-currency">${data.currency || ""}</span>
+        </div>
+      </div>
+
+      ${data.invoiceFile
+        ? `<a href="${data.invoiceFile}" target="_blank" rel="noopener" class="btn btn-download">
+             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+             </svg>
+             Скачать счет
+           </a>`
+        : ""
+      }
+    `;
+
+    document.getElementById("content").innerHTML = html;
+    document.getElementById("paymentSection").style.display = "block";
+  }
+
+  function formatAmount(val) {
+    if (!val) return "—";
+    const num = parseFloat(val);
+    if (isNaN(num)) return val;
+    return num.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  async function uploadPayment() {
+    const dealId = getDealId();
+
+    if (!fileInput.files.length) {
+      showToast("Выберите файл для загрузки");
+      return;
+    }
+
+    const btn = document.getElementById("uploadBtn");
+    btn.disabled = true;
+    btn.innerHTML = `
+      <div class="spinner" style="width:18px;height:18px;border-width:2px;"></div>
+      Отправка...
+    `;
+
+    try {
+      const formData = new FormData();
+      formData.append("deal", dealId);
+      formData.append("file", fileInput.files[0]);
+
+      await fetch(POST_ENDPOINT, {
+        method: "POST",
+        body: formData
+      });
+
+      showToast("Подтверждение оплаты отправлено!");
+      clearFile();
+    } catch (err) {
+      showToast("Ошибка отправки. Попробуйте снова.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+        </svg>
+        Отправить подтверждение
+      `;
+    }
+  }
+
+  loadInvoice();
+</script>
+
+</body>
+</html>
