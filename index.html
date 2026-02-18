@@ -695,7 +695,7 @@
     }
 
     try {
-      const response = await fetch(\`\${GET_ENDPOINT}?deal=\${dealId}\`);
+      const response = await fetch(GET_ENDPOINT + "?deal=" + dealId);
       const rawData = await response.json();
       const data = Array.isArray(rawData) ? rawData[0] : rawData;
       renderInvoice(data);
